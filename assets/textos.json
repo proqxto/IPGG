@@ -5,7 +5,7 @@
  "andares": {
   "terreo": {
    "titulo": "Térreo",
-   "fala": "Olá! Seja muito bem-vindo ao IPGG, o Instituto Paulista de Geriatria e Gerontologia José Ermírio de Moraes. Somos uma unidade da Secretaria de Estado da Saúde de São Paulo, dedicada ao cuidado da pessoa idosa. Aqui no térreo você encontra o balcão de atendimento e marcação de consultas, a coleta de exames, a sala de emergência, a farmácia, a tomografia e a densitometria. Também ficam aqui a ouvidoria e o serviço social. Se precisar de ajuda, é só procurar o balcão de atendimento!"
+   "fala": "Olá! Seja muito bem-vindo ao IPGG, o Instituto Paulista de Geriatria e Gerontologia José Ermírio de Moraes. Somos uma unidade da Secretaria de Estado da Saúde de São Paulo, dedicada ao cuidado da pessoa idosa. Aqui no térreo você encontra o balcão de atendimento e marcação de consultas, a coleta de exames, a sala de emergência, a farmácia, a tomografia, a densitometria e a psicologia. Também ficam aqui a ouvidoria e o serviço social. Se precisar de ajuda, é só procurar o balcão de atendimento!"
   },
   "andar1": {
    "titulo": "1º andar",
