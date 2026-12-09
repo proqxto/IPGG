@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Mascote do IPGG</title>
+<link rel="icon" href="../assets/logo_ipgg.jpg">
+<style>
+  :root{--azul:#1c3faa;--azul-esc:#12287a;--borda:#d5dbea;--fundo:#f2f5fb;--ok:#0f7a3d;--erro:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:#1a2540}
+  header{background:var(--azul);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  header img{height:44px;border-radius:4px;background:#fff}
+  header h1{font-size:20px;margin:0;flex:1}
+  header h1 small{display:block;font-weight:400;font-size:13px;opacity:.85}
+  main{max-width:1100px;margin:0 auto;padding:18px}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:12px;margin-bottom:16px;overflow:hidden}
+  .card > h2{margin:0;padding:12px 16px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .card .corpo{padding:14px 16px}
+  label{font-weight:600;font-size:14px;display:block;margin:8px 0 4px}
+  input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--borda);border-radius:8px;background:#fff}
+  textarea{min-height:150px;line-height:1.45;resize:vertical}
+  .linha{display:flex;gap:12px;flex-wrap:wrap}.linha > div{flex:1;min-width:200px}
+  .info{font-size:13px;color:#5a6684;margin-top:4px}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:#e7ecf7;color:var(--azul-esc)}
+  .btn.prim{background:var(--azul);color:#fff}.btn.prim:disabled{background:#8d9cc9;cursor:not-allowed}
+  .btn.peq{padding:6px 10px;font-size:13px}
+  .selo{font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:#fff3cd;color:#7a5a00;display:none}
+  .selo.on{display:inline-block}
+  .audio{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  audio{height:38px;max-width:100%}
+  details{margin-top:8px}summary{cursor:pointer;font-size:14px;color:#3a4a74}
+  ol.leg{font-size:14px;margin:6px 0 0;padding-left:22px;color:#3a4566}
+  table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;font-size:14px}th{color:#5a6684}
+  #barra{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+  #status{flex:1;min-width:240px;font-size:15px}
+  #status.ok{color:var(--ok);font-weight:600}#status.erro{color:var(--erro);font-weight:600}
+  .giro{display:inline-block;width:16px;height:16px;border:3px solid #c5cfe8;border-top-color:var(--azul);border-radius:50%;animation:g 1s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .passos{font-size:14px;line-height:1.6;margin:6px 0 0;padding-left:20px}
+  code{background:#eef1f8;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <img src="../assets/logo_ipgg.jpg" alt="">
+  <h1>Admin — Mascote do IPGG<small>Altere as falas de cada andar. A voz do Cadu é gerada automaticamente.</small></h1>
+  <a class="btn peq" href="../" target="_blank">Abrir o site ↗</a>
+</header>
+
+<main>
+  <!-- conexão com o GitHub -->
+  <section class="card" id="cardConexao">
+    <h2>🔑 Conexão com o GitHub <span class="selo" id="seloConexao"></span></h2>
+    <div class="corpo">
+      <div class="linha">
+        <div><label for="cfgRepo">Repositório (dono/nome)</label><input type="text" id="cfgRepo" placeholder="ex.: nsi-ipgg/mascote"></div>
+        <div style="max-width:180px"><label for="cfgBranch">Branch</label><input type="text" id="cfgBranch" placeholder="main"></div>
+        <div style="max-width:220px"><label for="cfgPasta">Pasta do site no repositório</label><input type="text" id="cfgPasta" placeholder="(vazio = raiz)"></div>
+      </div>
+      <label for="cfgToken">Token de acesso (fine-grained, com permissão <i>Contents: Read and write</i> só neste repositório)</label>
+      <input type="password" id="cfgToken" placeholder="github_pat_..." autocomplete="off">
+      <div class="info"><label style="display:inline;font-weight:400"><input type="checkbox" id="cfgLembrar"> Lembrar o token neste computador</label>
+        — use só em computador de uso pessoal.</div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn prim" id="btnConectar">Conectar</button>
+        <span class="info" id="infoConexao"></span>
+      </div>
+      <details>
+        <summary>Como criar o token (uma vez só)</summary>
+        <ol class="passos">
+          <li>No GitHub, clique na sua foto → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+          <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque o repositório do mascote.</li>
+          <li>Em <b>Permissions → Repository permissions</b>, coloque <b>Contents</b> em <b>Read and write</b>.</li>
+          <li>Defina uma validade (ex.: 1 ano), gere e cole o token aqui.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <div id="andares"></div>
+
+  <!-- pronúncia -->
+  <section class="card">
+    <h2>🗣️ Pronúncia <span class="selo" id="seloPron">alterado</span></h2>
+    <div class="corpo">
+      <div class="info">Para siglas e palavras que a voz fala errado. Nos textos você escreve normal (ex.: <code>IPGG</code>);
+        a voz fala do jeito desta tabela (ex.: <code>I P G G</code> — letras separadas por espaço, sem acento). A legenda continua mostrando o texto original.</div>
+      <table><thead><tr><th>Palavra no texto</th><th>Como a voz deve falar</th><th></th></tr></thead><tbody id="tabPron"></tbody></table>
+      <button class="btn peq" id="btnAddPron">+ Adicionar palavra</button>
+    </div>
+  </section>
+</main>
+
+<div id="barra">
+  <div id="status">Carregando…</div>
+  <button class="btn" id="btnBaixar" title="Para enviar na mão pelo site do GitHub">⬇ Baixar textos.json</button>
+  <button class="btn prim" id="btnSalvar" disabled>💾 Salvar e gerar a voz</button>
+</div>
+
+<script>
+const ANDARES = ['terreo','andar1','andar2','andar3'];
+const CORES = { terreo:['#1c3faa','#fff'], andar1:['#008c3c','#fff'], andar2:['#cd1e23','#fff'], andar3:['#f5be00','#1a1a1a'] };
+const $ = id => document.getElementById(id);
+let original = null;     // textos.json como está publicado
+let atual = null;        // textos em edição
+let falas = null;        // falas.json (legendas + versão)
+let conectado = false;
+
+/* ------------------------------------------------------------------ util */
+const b64 = { de: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0))),
+              para: s => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(r); } };
+function status(msg, tipo = '', girando = false){ const s = $('status'); s.className = tipo; s.innerHTML = (girando ? '<span class="giro"></span>' : '') + msg; }
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ------------------------------------------------------------------ configuração */
+function detectarRepo(){
+  // https://dono.github.io/repo/[pasta/]admin/  ->  dono/repo e pasta
+  const h = location.hostname, partes = location.pathname.split('/').filter(Boolean);
+  const iAdmin = partes.lastIndexOf('admin');
+  if (!h.endsWith('.github.io') || iAdmin < 0) return null;
+  const dono = h.split('.')[0];
+  const antes = partes.slice(0, iAdmin);
+  if (antes.length && antes[0].toLowerCase() !== h.toLowerCase()) return { repo: dono + '/' + antes[0], pasta: antes.slice(1).join('/') };
+  return { repo: dono + '/' + h, pasta: antes.join('/') };   // site de usuário (dono.github.io)
+}
+function carregarCfg(){
+  const salvo = JSON.parse(localStorage.getItem('mascoteAdmin') || '{}'), det = detectarRepo() || {};
+  $('cfgRepo').value = salvo.repo || det.repo || '';
+  $('cfgBranch').value = salvo.branch || 'main';
+  $('cfgPasta').value = salvo.pasta ?? det.pasta ?? '';
+  $('cfgToken').value = salvo.token || '';
+  $('cfgLembrar').checked = !!salvo.token;
+}
+function salvarCfg(){
+  const c = { repo: cfg().repo, branch: cfg().branch, pasta: cfg().pasta };
+  if ($('cfgLembrar').checked) c.token = cfg().token;
+  localStorage.setItem('mascoteAdmin', JSON.stringify(c));
+}
+function cfg(){
+  return { repo: $('cfgRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''),
+           branch: $('cfgBranch').value.trim() || 'main',
+           pasta: $('cfgPasta').value.trim().replace(/^\/|\/$/g, ''),
+           token: $('cfgToken').value.trim() };
+}
+const caminho = arq => (cfg().pasta ? cfg().pasta + '/' : '') + arq;
+
+/* ------------------------------------------------------------------ API do GitHub */
+async function gh(metodo, rota, corpo, aceitar){
+  const r = await fetch('https://api.github.com' + rota, {
+    method: metodo, cache: 'no-store',
+    headers: { 'Authorization': 'Bearer ' + cfg().token, 'Accept': aceitar || 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+               ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined });
+  if (!r.ok){
+    let msg = r.status + ''; try { msg = (await r.json()).message || msg; } catch(e){}
+    const erro = new Error(msg); erro.status = r.status; throw erro;
+  }
+  return aceitar && aceitar.includes('raw') ? r.blob() : r.json();
+}
+const rotaArq = arq => `/repos/${cfg().repo}/contents/${encodeURI(caminho(arq))}`;
+async function lerArquivo(arq){
+  const j = await gh('GET', rotaArq(arq) + '?ref=' + encodeURIComponent(cfg().branch));
+  return { sha: j.sha, texto: b64.de(j.content) };
+}
+
+/* ------------------------------------------------------------------ tela */
+function montarAndares(){
+  $('andares').innerHTML = ANDARES.map(slug => `
+    <section class="card" id="card-${slug}">
+      <h2 style="background:${CORES[slug][0]};color:${CORES[slug][1]}">
+        <span id="tit-${slug}"></span><span class="selo" id="selo-${slug}">alterado</span>
+      </h2>
+      <div class="corpo">
+        <div class="linha">
+          <div style="max-width:260px"><label for="titulo-${slug}">Nome do andar (aparece na tela)</label><input type="text" id="titulo-${slug}"></div>
+        </div>
+        <label for="fala-${slug}">O que o mascote fala</label>
+        <textarea id="fala-${slug}"></textarea>
+        <div class="info" id="info-${slug}"></div>
+        <div class="audio">
+          <span class="info">Voz publicada:</span>
+          <audio id="audio-${slug}" controls preload="none"></audio>
+          <button class="btn peq" id="previa-${slug}" title="Usa a voz do próprio navegador, só para conferir o texto">🔈 Prévia rápida do texto</button>
+        </div>
+        <details><summary>Legendas publicadas</summary><ol class="leg" id="leg-${slug}"></ol></details>
+      </div>
+    </section>`).join('');
+  ANDARES.forEach(slug => {
+    $('titulo-' + slug).oninput = e => { atual.andares[slug].titulo = e.target.value; marcar(); };
+    $('fala-' + slug).oninput = e => { atual.andares[slug].fala = e.target.value; marcar(); };
+    $('previa-' + slug).onclick = () => previa(slug);
+  });
+}
+function preencher(){
+  ANDARES.forEach(slug => {
+    const a = atual.andares[slug] || { titulo: '', fala: '' };
+    $('tit-' + slug).textContent = a.titulo;
+    $('titulo-' + slug).value = a.titulo; $('fala-' + slug).value = a.fala;
+    mostrarPublicado(slug);
+  });
+  montarPron(); marcar();
+}
+function mostrarPublicado(slug, url){
+  const f = falas && falas[slug];
+  $('audio-' + slug).src = url || ('../assets/audio/' + slug + '.mp3?v=' + (f && f.versao || Date.now()));
+  $('leg-' + slug).innerHTML = f ? f.legendas.map(l => `<li>${l.ini.toFixed(1)}s — ${l.texto.replace(/</g,'&lt;')}</li>`).join('') : '';
+}
+function montarPron(){
+  const linhas = Object.entries(atual.pronuncia || {});
+  $('tabPron').innerHTML = linhas.map(([p, f], i) => `
+    <tr><td><input type="text" data-i="${i}" data-c="p" value="${p.replace(/"/g,'&quot;')}"></td>
+        <td><input type="text" data-i="${i}" data-c="f" value="${f.replace(/"/g,'&quot;')}"></td>
+        <td><button class="btn peq" data-del="${i}" title="Remover">✕</button></td></tr>`).join('');
+  $('tabPron').querySelectorAll('input').forEach(inp => inp.oninput = lerPron);
+  $('tabPron').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const e = Object.entries(atual.pronuncia); e.splice(+b.dataset.del, 1); atual.pronuncia = Object.fromEntries(e); montarPron(); marcar(); });
+}
+function lerPron(){
+  const linhas = [...$('tabPron').querySelectorAll('tr')].map(tr => [tr.querySelector('[data-c=p]').value, tr.querySelector('[data-c=f]').value]);
+  atual.pronuncia = Object.fromEntries(linhas.filter(([p]) => p.trim()));
+  marcar();
+}
+$('btnAddPron').onclick = () => { atual.pronuncia = { ...(atual.pronuncia || {}), '': '' };
+  const e = Object.entries(atual.pronuncia); montarPron(); const ins = $('tabPron').querySelectorAll('[data-c=p]'); ins[ins.length - 1].focus(); };
+
+function alterados(){
+  const r = ANDARES.filter(s => JSON.stringify(atual.andares[s]) !== JSON.stringify(original.andares[s]));
+  const pron = JSON.stringify(atual.pronuncia || {}) !== JSON.stringify(original.pronuncia || {});
+  return { andares: r, pron };
+}
+function marcar(){
+  if (!atual) return;
+  const m = alterados();
+  ANDARES.forEach(s => {
+    $('selo-' + s).classList.toggle('on', m.andares.includes(s));
+    $('tit-' + s).textContent = atual.andares[s].titulo;
+    const txt = atual.andares[s].fala.trim(), frases = txt ? txt.split(/(?<=[.!?])\s+/).length : 0;
+    const seg = Math.round(txt.split(/\s+/).filter(Boolean).length / 2.0);
+    $('info-' + s).textContent = `${txt.length} caracteres · ${frases} frase(s) · cerca de ${seg} segundos de fala` +
+      (txt && !/[.!?]$/.test(txt) ? ' · ⚠ termine a última frase com ponto' : '');
+  });
+  $('seloPron').classList.toggle('on', m.pron);
+  const vazio = ANDARES.some(s => !atual.andares[s].fala.trim() || !atual.andares[s].titulo.trim());
+  const tem = m.andares.length || m.pron;
+  $('btnSalvar').disabled = !tem || vazio || !conectado;
+  if (!$('status').dataset.ocupado){
+    if (vazio) status('Preencha o nome e a fala de todos os andares.', 'erro');
+    else if (tem && !conectado) status('Há alterações. Conecte ao GitHub para salvar (ou baixe o textos.json).');
+    else if (tem) status(`Alterações não salvas: ${[...m.andares.map(s => atual.andares[s].titulo), ...(m.pron ? ['pronúncia'] : [])].join(', ')}.`);
+    else status(conectado ? 'Tudo salvo. ✔' : 'Conecte ao GitHub para salvar alterações.', conectado ? 'ok' : '');
+  }
+}
+window.addEventListener('beforeunload', e => { if (atual && (alterados().andares.length || alterados().pron)) { e.preventDefault(); e.returnValue = ''; } });
+
+/* prévia com a voz do navegador (só para conferir a leitura do texto) */
+function aplicarPronuncia(t, p){
+  for (const [palavra, falar] of Object.entries(p || {})){
+    if (!palavra.trim() || !falar.trim()) continue;
+    t = t.replace(new RegExp('(?<![\\p{L}\\p{N}_])' + palavra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}_])', 'gu'), falar);
+  }
+  return t;
+}
+function previa(slug){
+  if (!('speechSynthesis' in window)) return alert('Este navegador não tem voz para prévia.');
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(aplicarPronuncia(atual.andares[slug].fala, atual.pronuncia));
+  u.lang = 'pt-BR'; const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('pt-br')); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+/* ------------------------------------------------------------------ carregar */
+async function carregarDoSite(){
+  const [t, f] = await Promise.all([fetch('../assets/textos.json', { cache: 'no-store' }).then(r => r.json()),
+                                    fetch('../assets/falas.json', { cache: 'no-store' }).then(r => r.json())]);
+  original = t; falas = f; atual = clone(t); preencher();
+}
+async function conectar(){
+  if (!cfg().repo || !cfg().token){ status('Informe o repositório e o token.', 'erro'); return; }
+  $('btnConectar').disabled = true; status('Conectando ao GitHub…', '', true);
+  try{
+    const repo = await gh('GET', `/repos/${cfg().repo}`);
+    if (!repo.permissions || !repo.permissions.push) throw new Error('o token não tem permissão de escrita neste repositório');
+    const [t, f] = await Promise.all([lerArquivo('assets/textos.json'), lerArquivo('assets/falas.json')]);
+    const pendentes = atual && (alterados().andares.length || alterados().pron) ? clone(atual) : null;
+    original = JSON.parse(t.texto); falas = JSON.parse(f.texto);
+    atual = pendentes || clone(original);
+    conectado = true; salvarCfg();
+    $('seloConexao').textContent = 'conectado'; $('seloConexao').classList.add('on'); $('seloConexao').style.background = '#d9f2e3'; $('seloConexao').style.color = 'var(--ok)';
+    $('infoConexao').textContent = `${repo.full_name} · branch ${cfg().branch}` + (cfg().pasta ? ` · pasta ${cfg().pasta}` : '');
+    delete $('status').dataset.ocupado; preencher();
+  }catch(e){
+    conectado = false;
+    const dica = e.status === 401 ? ' (token inválido ou vencido)' : e.status === 404 ? ' (repositório, branch ou pasta não encontrados — confira os campos)' : '';
+    status('Não consegui conectar: ' + e.message + dica, 'erro');
+  }finally{ $('btnConectar').disabled = false; }
+}
+$('btnConectar').onclick = conectar;
+
+/* ------------------------------------------------------------------ salvar */
+async function salvar(){
+  const m = alterados(), nomes = [...m.andares.map(s => atual.andares[s].titulo), ...(m.pron ? ['pronúncia'] : [])];
+  atual.pronuncia = Object.fromEntries(Object.entries(atual.pronuncia || {}).filter(([p, f]) => p.trim() && f.trim()));
+  // termina frases sem pontuação, para a voz e as legendas ficarem certas
+  ANDARES.forEach(s => { const f = atual.andares[s].fala.trim(); atual.andares[s].fala = /[.!?]$/.test(f) ? f : f + '.'; $('fala-' + s).value = atual.andares[s].fala; });
+  montarPron();
+  $('btnSalvar').disabled = true; $('status').dataset.ocupado = '1';
+  try{
+    status('Salvando os textos no GitHub…', '', true);
+    const [t, f] = await Promise.all([lerArquivo('assets/textos.json'), lerArquivo('assets/falas.json')]);
+    if (JSON.stringify(JSON.parse(t.texto)) !== JSON.stringify(original))
+      throw new Error('os textos foram alterados por outra pessoa enquanto você editava. Recarregue a página.');
+    const shaFalasAntes = f.sha;
+    const conteudo = JSON.stringify(atual, null, 1) + '\n';
+    await gh('PUT', rotaArq('assets/textos.json'), { message: 'Textos do mascote: ' + nomes.join(', '), content: b64.para(conteudo), sha: t.sha, branch: cfg().branch });
+    original = clone(atual);
+    // espera a automação do GitHub gerar a voz (atualiza o falas.json)
+    const inicio = Date.now(), limite = 10 * 60 * 1000;
+    for (;;){
+      const seg = Math.round((Date.now() - inicio) / 1000);
+      status(`Textos salvos ✔ — o GitHub está gerando a voz do Cadu… (${seg}s, costuma levar 1 a 3 minutos)`, '', true);
+      await esperar(8000);
+      const novo = await lerArquivo('assets/falas.json');
+      if (novo.sha !== shaFalasAntes){ falas = JSON.parse(novo.texto); break; }
+      if (Date.now() - inicio > limite)
+        throw new Error(`a voz ainda não ficou pronta. Veja a aba Actions do repositório: https://github.com/${cfg().repo}/actions`);
+    }
+    // toca o áudio novo direto do repositório (o site público atualiza logo depois)
+    for (const s of ANDARES){
+      if (!m.andares.includes(s) && !m.pron) continue;
+      const blob = await gh('GET', rotaArq('assets/audio/' + s + '.mp3') + '?ref=' + encodeURIComponent(cfg().branch), null, 'application/vnd.github.raw');
+      mostrarPublicado(s, URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' })));
+    }
+    ANDARES.forEach(s => { if (!m.andares.includes(s) && !m.pron) mostrarPublicado(s); });
+    delete $('status').dataset.ocupado;
+    status(`Pronto! Voz nova gerada para: ${nomes.join(', ')}. Ouça acima. O site público atualiza em 1 a 2 minutos.`, 'ok');
+    marcar(); status(`Pronto! Voz nova gerada para: ${nomes.join(', ')}. Ouça acima. O site público atualiza em 1 a 2 minutos.`, 'ok');
+  }catch(e){
+    delete $('status').dataset.ocupado;
+    status('Erro: ' + e.message, 'erro'); marcar(); status('Erro: ' + e.message, 'erro');
+  }
+}
+$('btnSalvar').onclick = salvar;
+
+$('btnBaixar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(atual, null, 1) + '\n'], { type: 'application/json' }));
+  a.download = 'textos.json'; a.click();
+};
+
+/* ------------------------------------------------------------------ início */
+montarAndares(); carregarCfg();
+carregarDoSite().then(() => { if (cfg().token && cfg().repo) conectar(); })
+  .catch(e => status('Não consegui ler os textos do site: ' + e.message, 'erro'));
+</script>
+</body>
+</html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1c3faa">
-<title>IPGG em Realidade Aumentada</title>
-<link rel="icon" href="assets/alvos/terreo.png">
+<title>Mascote do IPGG</title>
+<link rel="icon" href="assets/logo_ipgg.jpg">
 <script src="assets/lib/aframe.min.js"></script>
 <script src="assets/lib/mindar-image-aframe.prod.js"></script>
 <style>
@@ -18,24 +18,34 @@
   .tela p{font-size:clamp(19px,4.6vw,24px);margin:6px 0 18px;max-width:560px;line-height:1.35}
   .btn{font-size:clamp(22px,5.5vw,30px);font-weight:700;background:var(--azul);color:#fff;border:0;border-radius:18px;padding:18px 34px;box-shadow:0 6px 0 var(--azul-esc);cursor:pointer}
   .btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--azul-esc)}
-  #erro{display:none} #erro p{color:#8a1010}
+  #erro,#escolha{display:none}
+  #listaAndares{display:grid;gap:14px;width:min(520px,100%)}
+  #listaAndares button{font-size:clamp(22px,6vw,30px);font-weight:800;padding:16px;border:0;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.3);cursor:pointer}
+  /* fundo colorido quando não há câmera (modo sem HTTPS) */
+  .semcamera a-scene{display:none!important}
+  #fundo{position:fixed;inset:0;z-index:1;display:none;background:#1c3faa center/cover no-repeat}
+  #fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%)}
   /* guia de enquadramento */
   #guia{position:fixed;inset:0;z-index:10;display:none;pointer-events:none;align-items:center;justify-content:center;flex-direction:column}
   #guia .moldura{width:min(70vw,60vh);aspect-ratio:1;border:6px dashed rgba(255,255,255,.9);border-radius:24px;animation:pulsa 1.6s ease-in-out infinite}
   #guia .txt{margin-top:18px;background:rgba(0,0,0,.6);color:#fff;font-size:clamp(20px,5vw,28px);padding:10px 18px;border-radius:12px}
   @keyframes pulsa{50%{transform:scale(.94);opacity:.6}}
+  /* mascote fixo na tela */
+  #mascoteTela{position:fixed;inset:0;z-index:9;pointer-events:none;width:100vw;height:100vh;display:none}
+  #dica{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:11;display:none;background:rgba(0,0,0,.55);color:#fff;font-size:clamp(15px,3.8vw,19px);padding:6px 14px;border-radius:20px;white-space:nowrap}
   /* legenda e controles */
   #painel{position:fixed;left:0;right:0;bottom:0;z-index:11;display:none;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75) 25%)}
   #andar{display:inline-block;background:var(--azul);color:#fff;font-weight:700;font-size:20px;padding:4px 14px;border-radius:10px;margin-bottom:8px}
   #legenda{color:#fff;font-size:clamp(21px,5.2vw,30px);line-height:1.3;font-weight:600;text-shadow:0 2px 4px #000;min-height:2.6em}
   #controles{display:flex;gap:10px;margin-top:10px}
   #controles button{flex:1;font-size:clamp(18px,4.6vw,24px);font-weight:700;border:0;border-radius:14px;padding:14px 8px;background:#fff;color:var(--azul-esc)}
-  #mascoteTela{position:fixed;inset:0;z-index:9;pointer-events:none;width:100vw;height:100vh;display:none}
-  #dica{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:11;display:none;background:rgba(0,0,0,.55);color:#fff;font-size:clamp(15px,3.8vw,19px);padding:6px 14px;border-radius:20px;white-space:nowrap}
+  #btnAndares{display:none}
   #carregando{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:#fff;font-size:26px}
 </style>
 </head>
 <body>
+
+<div id="fundo"></div>
 
 <!-- Tela inicial: o toque libera câmera e som -->
 <div class="tela" id="inicio">
@@ -45,6 +55,13 @@
   <button class="btn" id="btnComecar">▶ Toque para começar</button>
 </div>
 
+<!-- Sem câmera (página aberta sem https): escolher o andar -->
+<div class="tela" id="escolha">
+  <h1>Em qual andar você está?</h1>
+  <p>Toque no seu andar para ouvir o mascote.</p>
+  <div id="listaAndares"></div>
+</div>
+
 <div class="tela" id="erro">
   <h1>Não consegui abrir a câmera</h1>
   <p id="erroMsg">Permita o uso da câmera no navegador e tente de novo.</p>
@@ -52,7 +69,6 @@
 </div>
 
 <div id="carregando">Abrindo a câmera…</div>
-
 <div id="guia"><div class="moldura"></div><div class="txt">Aponte para a placa do IPGG</div></div>
 
 <canvas id="mascoteTela"></canvas>
@@ -64,6 +80,7 @@
   <div id="controles">
     <button id="btnRepetir">🔁 Ouvir de novo</button>
     <button id="btnPausar">⏸ Pausar</button>
+    <button id="btnAndares">🏢 Andares</button>
   </div>
 </div>
 
@@ -71,7 +88,7 @@
 
 <a-scene id="cena"
   mindar-image="imageTargetSrc: assets/alvos/targets.mind; maxTrack: 1; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; missTolerance: 8; warmupTolerance: 3"
-  color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: false"
+  color-space="sRGB" renderer="colorManagement: true"
   vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
   <a-entity id="alvos"></a-entity>
@@ -82,23 +99,25 @@
    Configuração
    ===================================================================== */
 const ANDARES = ['terreo','andar1','andar2','andar3'];   // mesma ordem do targets.mind
-const CORES = { terreo:['#1c3faa','#fff'], andar1:['#008c3c','#fff'], andar2:['#cd1e23','#fff'], andar3:['#f5be00','#1a1a1a'] };   // cor de cada andar
-const IMG_W = 535, IMG_H = 923;                            // tamanho das camadas do mascote (px)
-const PIVO = { cabeca:[210,285], braco:[337,412], boca:[219,215] };
+const CORES = { terreo:['#1c3faa','#fff'], andar1:['#008c3c','#fff'], andar2:['#cd1e23','#fff'], andar3:['#f5be00','#1a1a1a'] };
+const IMG_W = 535, IMG_H = 923;                                     // tamanho das camadas do mascote (px)
+const PIVO = { cabeca:[210,285], braco:[337,412], boca:[219,215] };   // pontos de giro (px)
+const COM_CAMERA = window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-let FALAS = null;               // carregado de assets/falas.json
-let andarAtual = -1;            // índice do alvo cujo áudio está tocando
-let audioCtx, analisador, bufAmp;
+let FALAS = null;               // assets/falas.json
+let andarAtual = -1;            // andar cuja fala está tocando
+let audioPronto = false, audioCtx, analisador, bufAmp;
 const voz = document.getElementById('voz');
+const $ = id => document.getElementById(id);
 
 /* =====================================================================
-   Mascote fixo na tela (desenhado em camadas num canvas 2D)
-   A placa serve só para identificar o andar: depois de reconhecida, o mascote
-   fica parado na tela, mesmo que o celular se mexa ou a placa saia da câmera.
+   Mascote fixo na tela (camadas desenhadas num canvas 2D)
+   A placa serve para identificar o andar; depois o mascote fica parado
+   na tela, mesmo que o celular se mexa ou a placa saia da câmera.
    ===================================================================== */
-const CAM = {};   // camadas carregadas
+const CAM = {};
 ['corpo','cabeca','braco','boca','olhos'].forEach(k => { const i = new Image(); i.src = `assets/mascote/${k}.png`; CAM[k] = i; });
-const tela = document.getElementById('mascoteTela'), g = tela.getContext('2d');
+const tela = $('mascoteTela'), g = tela.getContext('2d');
 const M = { ativo: false, entrada: 0, piscada: 2, ultimo: 0 };
 
 function ajustarTela(){
@@ -109,7 +128,8 @@ function ajustarTela(){
 addEventListener('resize', ajustarTela); ajustarTela();
 
 function mostrarMascote(){
-  if (!M.ativo){ M.ativo = true; M.entrada = 0; tela.style.display = 'block'; requestAnimationFrame(desenhar); }
+  M.entrada = 0;
+  if (!M.ativo){ M.ativo = true; tela.style.display = 'block'; requestAnimationFrame(desenhar); }
 }
 const rad = d => d * Math.PI / 180;
 function camada(img){ if (img.complete && img.naturalWidth) g.drawImage(img, 0, 0, IMG_W, IMG_H); }
@@ -118,48 +138,39 @@ function desenhar(agora){
   if (!M.ativo) return;
   const dt = Math.min(100, agora - (M.ultimo || agora)); M.ultimo = agora;
   const s = agora / 1000, falando = andarAtual >= 0 && !voz.paused;
-  // área livre: da dica (topo) até o painel de legenda (embaixo)
-  const painel = document.getElementById('painel');
+  const painel = $('painel');
   const base = innerHeight - (painel.style.display === 'block' ? painel.offsetHeight : 0) + 6;
   const topo = 44, alt = Math.max(120, base - topo);
   let esc = alt / IMG_H; if (IMG_W * esc > innerWidth * 0.95) esc = innerWidth * 0.95 / IMG_W;
-  // entrada com "pulinho"
   if (M.entrada < 1) M.entrada = Math.min(1, M.entrada + dt / 450);
   const k = M.entrada, pulo = Math.max(0.001, 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2));
 
   g.clearRect(0, 0, innerWidth, innerHeight);
   g.save();
-  // posiciona: centro horizontal, pés apoiados acima do painel, balanço suave
   g.translate(innerWidth / 2, base + Math.sin(s * 2) * 4);
   g.scale(esc * pulo, esc * pulo);
   g.translate(-IMG_W / 2, -IMG_H);
-
   // braço (atrás do corpo): gira no cotovelo
   const graus = falando ? (Math.sin(s * 4.2) * 11 + Math.sin(s * 1.7) * 4) : Math.sin(s * 1.5) * 3;
   g.save(); g.translate(PIVO.braco[0], PIVO.braco[1]); g.rotate(-rad(graus)); g.translate(-PIVO.braco[0], -PIVO.braco[1]); camada(CAM.braco); g.restore();
-
-  // corpo: respiração (estica a partir dos pés)
+  // corpo: respiração
   g.save(); g.translate(0, IMG_H); g.scale(1, 1 + Math.sin(s * 2) * 0.006); g.translate(0, -IMG_H); camada(CAM.corpo); g.restore();
-
   // cabeça: inclina devagar e acena quando fala
   const inclina = Math.sin(s * 1.1) * 3 + (falando ? Math.sin(s * 3.3) * 2.5 : 0);
   const aceno = falando ? Math.sin(s * 5.1) * 3 : 0;
   g.save(); g.translate(PIVO.cabeca[0], PIVO.cabeca[1] + aceno); g.rotate(-rad(inclina)); g.translate(-PIVO.cabeca[0], -PIVO.cabeca[1]);
   camada(CAM.cabeca);
-  // piscar
   M.piscada -= dt / 1000;
   if (M.piscada < 0){ camada(CAM.olhos); if (M.piscada < -0.14) M.piscada = 2 + Math.random() * 3.5; }
-  // boca sincronizada com o volume da voz
   const amp = falando ? amplitude() : 0;
   if (amp > 0.04){
     g.save(); g.translate(PIVO.boca[0], PIVO.boca[1]); g.scale(1, Math.min(1, 0.3 + amp * 2.2)); g.translate(-PIVO.boca[0], -PIVO.boca[1]); camada(CAM.boca); g.restore();
   }
-  g.restore();   // cabeça
-  g.restore();
+  g.restore(); g.restore();
   requestAnimationFrame(desenhar);
 }
 
-// cada placa só avisa quando foi encontrada / perdida
+// cada placa avisa quando foi encontrada / perdida pela câmera
 AFRAME.registerComponent('placa', {
   schema: { indice: { type: 'int' } },
   init(){
@@ -172,12 +183,13 @@ AFRAME.registerComponent('placa', {
    Áudio, legendas e controles
    ===================================================================== */
 function amplitude(){
-  if (!analisador) return 0.5 + 0.5 * Math.sin(performance.now() / 70);   // sem WebAudio: anima mesmo assim
+  if (!analisador) return 0.5 + 0.5 * Math.sin(performance.now() / 70);   // sem Web Audio: anima mesmo assim
   analisador.getByteTimeDomainData(bufAmp);
   let soma = 0; for (let i = 0; i < bufAmp.length; i++){ const v = (bufAmp[i] - 128) / 128; soma += v * v; }
   return Math.sqrt(soma / bufAmp.length) * 3;
 }
-function prepararAudio(){
+function prepararAudio(){            // chamado dentro de um toque
+  if (audioPronto) return; audioPronto = true;
   try{
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const src = audioCtx.createMediaElementSource(voz);
@@ -185,83 +197,97 @@ function prepararAudio(){
     src.connect(analisador); analisador.connect(audioCtx.destination);
   }catch(e){ analisador = null; }
   // "destrava" o áudio no primeiro toque (iPhone/Android)
-  voz.src = FALAS[ANDARES[0]].audio; voz.muted = true;
+  voz.src = FALAS[ANDARES[0]].audio + '?v=' + (FALAS[ANDARES[0]].versao || ''); voz.muted = true;
   voz.play().then(() => { voz.pause(); voz.currentTime = 0; voz.muted = false; }).catch(() => { voz.muted = false; });
 }
 function tocar(indice, doInicio){
-  const f = FALAS[ANDARES[indice]];
-  if (andarAtual !== indice){ voz.src = f.audio; andarAtual = indice; doInicio = true; }
+  const slug = ANDARES[indice], f = FALAS[slug];
+  if (andarAtual !== indice){ voz.src = f.audio + '?v=' + (f.versao || ''); andarAtual = indice; doInicio = true; }
+  window.__andar = slug;
   if (doInicio) voz.currentTime = 0;
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  voz.play().catch(()=>{});
-  const selo = document.getElementById('andar'); selo.textContent = f.titulo;
-  selo.style.background = CORES[ANDARES[indice]][0]; selo.style.color = CORES[ANDARES[indice]][1];
-  document.getElementById('painel').style.display = 'block';
-  atualizaBotao();
+  voz.muted = false; voz.play().catch(() => {});
+  const selo = $('andar'); selo.textContent = f.titulo;
+  selo.style.background = CORES[slug][0]; selo.style.color = CORES[slug][1];
+  if (!COM_CAMERA) $('fundo').style.cssText = `display:block;background-color:${CORES[slug][0]};background-image:url(assets/alvos/${slug}_fundo.png)`;
+  $('painel').style.display = 'block';
+  mostrarMascote(); atualizaBotao();
 }
 const rastreados = new Set();
 function aoEncontrar(i){
   rastreados.add(i);
-  document.getElementById('guia').style.display = 'none';
+  $('guia').style.display = 'none';
   if (i === andarAtual) return;   // mesmo andar: a fala continua de onde estava
   // troca de andar só se a placa continuar na câmera por 0,7 s (evita trocas por engano)
   setTimeout(() => {
-    if (rastreados.has(i) && i !== andarAtual){ window.__ultimoAlvo = i; tocar(i, true); mostrarMascote(); document.getElementById('dica').style.display = 'block'; }
+    if (rastreados.has(i) && i !== andarAtual){ window.__ultimoAlvo = i; tocar(i, true); $('dica').style.display = 'block'; }
   }, 700);
 }
 function aoPerder(i){
   rastreados.delete(i);
-  // o mascote e a fala continuam; a moldura só volta se ainda não achou nenhuma placa
-  if (rastreados.size === 0 && andarAtual < 0) document.getElementById('guia').style.display = 'flex';
+  if (rastreados.size === 0 && andarAtual < 0) $('guia').style.display = 'flex';
 }
-function atualizaBotao(){ document.getElementById('btnPausar').textContent = voz.paused ? '▶ Continuar' : '⏸ Pausar'; }
+function atualizaBotao(){ $('btnPausar').textContent = voz.paused ? '▶ Continuar' : '⏸ Pausar'; }
 voz.addEventListener('timeupdate', () => {
   if (andarAtual < 0) return;
   const t = voz.currentTime, c = FALAS[ANDARES[andarAtual]].legendas.find(l => t >= l.ini - 0.1 && t <= l.fim + 0.3);
-  document.getElementById('legenda').textContent = c ? c.texto : '';
+  $('legenda').textContent = c ? c.texto : '';
 });
 voz.addEventListener('play', atualizaBotao); voz.addEventListener('pause', atualizaBotao);
-voz.addEventListener('ended', () => { atualizaBotao(); document.getElementById('legenda').textContent = ''; });
-document.getElementById('btnRepetir').onclick = () => { if (andarAtual >= 0) tocar(andarAtual, true); };
-document.getElementById('btnPausar').onclick  = () => { if (voz.paused) tocar(andarAtual, false); else voz.pause(); };
+voz.addEventListener('ended', () => { atualizaBotao(); $('legenda').textContent = ''; });
+$('btnRepetir').onclick = () => { if (andarAtual >= 0) tocar(andarAtual, true); };
+$('btnPausar').onclick  = () => { if (voz.paused) tocar(andarAtual, false); else voz.pause(); };
+$('btnAndares').onclick = () => { voz.pause(); $('escolha').style.display = 'flex'; };
 
 /* =====================================================================
    Inicialização
    ===================================================================== */
-// imagem do mascote na tela inicial (camadas sobrepostas num canvas)
-(function(){
-  const c = document.createElement('canvas'); c.width = IMG_W; c.height = IMG_H; const g = c.getContext('2d');
-  let n = 0; const ims = ['braco','corpo','cabeca'].map(k => { const i = new Image(); i.onload = () => { if (++n === 3){ ims.forEach(x => g.drawImage(x, 0, 0)); document.getElementById('mascInicio').src = c.toDataURL(); } }; i.src = `assets/mascote/${k}.png`; return i; });
+(function(){   // mascote parado na tela inicial
+  const c = document.createElement('canvas'); c.width = IMG_W; c.height = IMG_H; const x = c.getContext('2d');
+  let n = 0; const ims = ['braco','corpo','cabeca'].map(k => { const i = new Image(); i.onload = () => { if (++n === 3){ ims.forEach(m => x.drawImage(m, 0, 0)); $('mascInicio').src = c.toDataURL(); } }; i.src = `assets/mascote/${k}.png`; return i; });
 })();
 
-const cena = document.getElementById('cena');
+const cena = $('cena');
 cena.addEventListener('loaded', () => {
-  const alvos = document.getElementById('alvos');
   ANDARES.forEach((_, i) => {
     const e = document.createElement('a-entity');
     e.setAttribute('mindar-image-target', `targetIndex: ${i}`);
     e.setAttribute('placa', `indice: ${i}`);
-    alvos.appendChild(e);
+    $('alvos').appendChild(e);
   });
 });
-cena.addEventListener('arReady', () => { document.getElementById('carregando').style.display = 'none'; document.getElementById('guia').style.display = 'flex'; window.__arPronto = true; });
+cena.addEventListener('arReady', () => { $('carregando').style.display = 'none'; $('guia').style.display = 'flex'; window.__arPronto = true; });
 cena.addEventListener('arError', () => mostrarErro());
 
 function mostrarErro(msg){
-  document.getElementById('carregando').style.display = 'none';
-  if (!window.isSecureContext) msg = 'Esta página precisa ser aberta por um endereço seguro (https://). Peça ajuda na recepção.';
-  if (msg) document.getElementById('erroMsg').textContent = msg;
-  document.getElementById('erro').style.display = 'flex';
+  $('carregando').style.display = 'none';
+  if (msg) $('erroMsg').textContent = msg;
+  $('erro').style.display = 'flex';
 }
 
-fetch('assets/falas.json').then(r => r.json()).then(j => { FALAS = j; });
+fetch('assets/falas.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+  FALAS = j;
+  $('listaAndares').innerHTML = ANDARES.map((slug, i) =>
+    `<button data-i="${i}" style="background:${CORES[slug][0]};color:${CORES[slug][1]}">${FALAS[slug].titulo}</button>`).join('');
+  $('listaAndares').querySelectorAll('button').forEach(b => b.onclick = () => {
+    prepararAudio(); $('escolha').style.display = 'none'; tocar(+b.dataset.i, true);
+  });
+});
 
-document.getElementById('btnComecar').onclick = async () => {
-  if (!FALAS) FALAS = await (await fetch('assets/falas.json')).json();
-  document.getElementById('inicio').style.display = 'none';
-  if (!window.isSecureContext || !navigator.mediaDevices){ mostrarErro(); return; }
-  document.getElementById('carregando').style.display = 'flex';
+if (!COM_CAMERA){
+  // página aberta sem https: a câmera é bloqueada pelo navegador, então o paciente escolhe o andar
+  document.body.classList.add('semcamera');
+  $('btnAndares').style.display = 'block';
+  $('btnRepetir').textContent = '🔁 De novo';
+  document.querySelector('#inicio p').textContent = 'Toque no botão e escolha o andar em que você está.';
+}
+
+$('btnComecar').onclick = async () => {
+  if (!FALAS) FALAS = await (await fetch('assets/falas.json', { cache: 'no-store' })).json();
+  $('inicio').style.display = 'none';
   prepararAudio();
+  if (!COM_CAMERA){ $('escolha').style.display = 'flex'; return; }
+  $('carregando').style.display = 'flex';
   const iniciar = () => cena.systems['mindar-image-system'].start();
   if (cena.hasLoaded) iniciar(); else cena.addEventListener('loaded', iniciar);
 };

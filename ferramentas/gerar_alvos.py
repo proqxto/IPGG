@@ -22,6 +22,8 @@ for slug,txt,c1,c2,seed,lpos in andares:
         elif t==2: d.polygon([(x+r*math.cos(a+k*2.094),y+r*math.sin(a+k*2.094)) for k in range(3)],fill=col)
         elif t==3: d.line([(x,y),(x+r*2*math.cos(a),y+r*2*math.sin(a))],fill=col,width=rnd.randint(6,14))
         else: d.polygon([(x+r*(1 if k%2==0 else .45)*math.cos(a+k*0.6283),y+r*(1 if k%2==0 else .45)*math.sin(a+k*0.6283)) for k in range(10)],fill=col)
+    # versão só com a estampa (fundo da página e topo das placas)
+    im.resize((600,600)).save(f'../assets/alvos/{slug}_fundo.png', optimize=True)
     # faixa central com o nome do andar
     d.rounded_rectangle((130,380,870,620),radius=36,fill=(255,255,255),outline=(20,20,20),width=10)
     f=ImageFont.truetype(F,120 if len(txt)<8 else 108)

@@ -5,35 +5,37 @@
   "legendas": [
    {
     "ini": 0.0,
-    "fim": 1.37,
+    "fim": 1.42,
     "texto": "Olá!"
    },
    {
-    "ini": 1.72,
-    "fim": 9.91,
+    "ini": 1.77,
+    "fim": 9.97,
     "texto": "Seja muito bem-vindo ao IPGG, o Instituto Paulista de Geriatria e Gerontologia José Ermírio de Moraes."
    },
    {
-    "ini": 10.26,
-    "fim": 18.11,
+    "ini": 10.32,
+    "fim": 18.15,
     "texto": "Somos uma unidade da Secretaria de Estado da Saúde de São Paulo, dedicada ao cuidado da pessoa idosa."
    },
    {
-    "ini": 18.46,
-    "fim": 31.32,
+    "ini": 18.5,
+    "fim": 31.48,
     "texto": "Aqui no térreo você encontra o balcão de atendimento e marcação de consultas, a coleta de exames, a sala de emergência, a farmácia, a tomografia e a densitometria."
    },
    {
-    "ini": 31.67,
-    "fim": 36.18,
+    "ini": 31.83,
+    "fim": 36.26,
     "texto": "Também ficam aqui a ouvidoria e o serviço social."
    },
    {
-    "ini": 36.53,
-    "fim": 41.25,
+    "ini": 36.61,
+    "fim": 41.68,
     "texto": "Se precisar de ajuda, é só procurar o balcão de atendimento!"
    }
-  ]
+  ],
+  "assinatura": "52142597fdc8",
+  "versao": "20261209144639"
  },
  "andar1": {
   "titulo": "1º andar",
@@ -41,35 +43,37 @@
   "legendas": [
    {
     "ini": 0.0,
-    "fim": 1.4,
+    "fim": 1.3,
     "texto": "Olá!"
    },
    {
-    "ini": 1.75,
-    "fim": 5.13,
+    "ini": 1.65,
+    "fim": 5.12,
     "texto": "Você está no primeiro andar do IPGG."
    },
    {
-    "ini": 5.48,
-    "fim": 11.46,
+    "ini": 5.47,
+    "fim": 11.14,
     "texto": "Aqui ficam a odontologia, a fisioterapia e a avaliação física."
    },
    {
-    "ini": 11.81,
-    "fim": 18.86,
+    "ini": 11.49,
+    "fim": 18.42,
     "texto": "Também é aqui que fazemos os exames de imagem: raio X, mamografia e ultrassom."
    },
    {
-    "ini": 19.21,
-    "fim": 23.92,
+    "ini": 18.77,
+    "fim": 23.64,
     "texto": "Tenha em mãos o seu pedido de exame e aguarde ser chamado."
    },
    {
-    "ini": 24.27,
-    "fim": 25.96,
+    "ini": 23.99,
+    "fim": 25.98,
     "texto": "Cuide-se bem!"
    }
-  ]
+  ],
+  "assinatura": "5e92c24b68dd",
+  "versao": "20261209144646"
  },
  "andar2": {
   "titulo": "2º andar",
@@ -77,35 +81,37 @@
   "legendas": [
    {
     "ini": 0.0,
-    "fim": 1.27,
+    "fim": 1.43,
     "texto": "Olá!"
    },
    {
-    "ini": 1.62,
-    "fim": 5.08,
+    "ini": 1.78,
+    "fim": 5.24,
     "texto": "Você está no segundo andar do IPGG."
    },
    {
-    "ini": 5.43,
-    "fim": 11.2,
+    "ini": 5.59,
+    "fim": 11.24,
     "texto": "Aqui ficam os consultórios dos geriatras, da ortopedia e da psiquiatria."
    },
    {
-    "ini": 11.55,
-    "fim": 18.02,
+    "ini": 11.59,
+    "fim": 17.98,
     "texto": "Também temos a sala de curativos, o eletrocardiograma e a equipe de enfermagem."
    },
    {
-    "ini": 18.37,
-    "fim": 22.41,
+    "ini": 18.33,
+    "fim": 22.27,
     "texto": "Fique atento ao painel e à chamada do seu nome."
    },
    {
-    "ini": 22.76,
-    "fim": 24.76,
+    "ini": 22.62,
+    "fim": 24.56,
     "texto": "Boa consulta!"
    }
-  ]
+  ],
+  "assinatura": "5e86ff4aeb46",
+  "versao": "20261209144653"
  },
  "andar3": {
   "titulo": "3º andar",
@@ -113,29 +119,31 @@
   "legendas": [
    {
     "ini": 0.0,
-    "fim": 1.52,
+    "fim": 1.35,
     "texto": "Olá!"
    },
    {
-    "ini": 1.87,
-    "fim": 5.62,
+    "ini": 1.7,
+    "fim": 5.46,
     "texto": "Que alegria ver você no terceiro andar do IPGG!"
    },
    {
-    "ini": 5.97,
-    "fim": 15.1,
+    "ini": 5.81,
+    "fim": 15.25,
     "texto": "Aqui fica o Centro de Convivência, com atividades físicas, atividades manuais e muitos encontros para fazer amigos."
    },
    {
-    "ini": 15.45,
-    "fim": 20.17,
+    "ini": 15.6,
+    "fim": 20.31,
     "texto": "Movimentar o corpo e a mente faz muito bem para a saúde."
    },
    {
-    "ini": 20.52,
-    "fim": 23.76,
+    "ini": 20.66,
+    "fim": 23.9,
     "texto": "Participe e venha se divertir com a gente!"
    }
-  ]
+  ],
+  "assinatura": "5649604499bd",
+  "versao": "20261209144711"
  }
 }

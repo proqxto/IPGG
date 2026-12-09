@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Placas para imprimir - AR IPGG</title>
+<title>Placas para imprimir - Mascote IPGG</title>
 <script src="assets/lib/qrcode.js"></script>
 <style>
   @page{size:A4 portrait;margin:0}
@@ -10,13 +10,14 @@
   .barra{padding:14px 20px;background:#1c3faa;color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .barra input{flex:1;min-width:280px;font-size:16px;padding:8px}
   .barra button{font-size:16px;padding:8px 16px;font-weight:700;border:0;border-radius:6px;cursor:pointer}
+  .barra .aviso{width:100%;font-size:14px;opacity:.9}
   .folha{width:210mm;height:297mm;margin:10mm auto;background:#fff;box-sizing:border-box;padding:12mm 14mm;display:flex;flex-direction:column;align-items:center;page-break-after:always;color:#12287a}
   .folha h1{font-size:30pt;margin:0 0 2mm;text-align:center}
   .folha .sub{font-size:16pt;margin:0 0 6mm;text-align:center}
   .alvo{width:170mm;height:170mm;display:block;border:0}
   .rodape{display:flex;gap:8mm;align-items:center;margin-top:7mm;width:170mm}
   .qr{width:42mm;height:42mm;flex:none}
-  .qr img,.qr svg{width:100%;height:100%}
+  .qr svg{width:100%;height:100%}
   .passos{font-size:15pt;line-height:1.45;margin:0;padding-left:7mm}
   @media print{body{background:#fff}.barra{display:none}.folha{margin:0}}
 </style>
@@ -27,14 +28,15 @@
   <input id="url">
   <button onclick="gerar()">Atualizar QR Code</button>
   <button onclick="print()">🖨 Imprimir</button>
+  <div class="aviso">Use o endereço público com https:// (ex.: https://mascote-ipgg.netlify.app/). Com http:// a câmera não abre no celular.</div>
 </div>
 <div id="folhas"></div>
 <script>
-const ANDARES = [['terreo','Térreo','#1c3faa'],['andar1','1º andar','#008c3c'],['andar2','2º andar','#cd1e23'],['andar3','3º andar','#b88a00']];
+const ANDARES = [['terreo','Térreo','#1c3faa'],['andar1','1º andar','#008c3c'],['andar2','2º andar','#cd1e23'],['andar3','3º andar','#f5be00']];
 const campo = document.getElementById('url');
 campo.value = new URL('./', location.href).href;
 function gerar(){
-  const qr = qrcode(0, 'M'); qr.addData(campo.value); qr.make();
+  const qr = qrcode(0, 'M'); qr.addData(campo.value.trim()); qr.make();
   const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   document.getElementById('folhas').innerHTML = ANDARES.map(([slug, nome, cor]) => `
     <div class="folha" style="border-top:14mm solid ${cor}">
