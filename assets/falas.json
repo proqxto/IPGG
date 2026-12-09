@@ -1,0 +1,141 @@
+{
+ "terreo": {
+  "titulo": "Térreo",
+  "audio": "assets/audio/terreo.mp3",
+  "legendas": [
+   {
+    "ini": 0.0,
+    "fim": 1.37,
+    "texto": "Olá!"
+   },
+   {
+    "ini": 1.72,
+    "fim": 9.91,
+    "texto": "Seja muito bem-vindo ao IPGG, o Instituto Paulista de Geriatria e Gerontologia José Ermírio de Moraes."
+   },
+   {
+    "ini": 10.26,
+    "fim": 18.11,
+    "texto": "Somos uma unidade da Secretaria de Estado da Saúde de São Paulo, dedicada ao cuidado da pessoa idosa."
+   },
+   {
+    "ini": 18.46,
+    "fim": 31.32,
+    "texto": "Aqui no térreo você encontra o balcão de atendimento e marcação de consultas, a coleta de exames, a sala de emergência, a farmácia, a tomografia e a densitometria."
+   },
+   {
+    "ini": 31.67,
+    "fim": 36.18,
+    "texto": "Também ficam aqui a ouvidoria e o serviço social."
+   },
+   {
+    "ini": 36.53,
+    "fim": 41.25,
+    "texto": "Se precisar de ajuda, é só procurar o balcão de atendimento!"
+   }
+  ]
+ },
+ "andar1": {
+  "titulo": "1º andar",
+  "audio": "assets/audio/andar1.mp3",
+  "legendas": [
+   {
+    "ini": 0.0,
+    "fim": 1.4,
+    "texto": "Olá!"
+   },
+   {
+    "ini": 1.75,
+    "fim": 5.13,
+    "texto": "Você está no primeiro andar do IPGG."
+   },
+   {
+    "ini": 5.48,
+    "fim": 11.46,
+    "texto": "Aqui ficam a odontologia, a fisioterapia e a avaliação física."
+   },
+   {
+    "ini": 11.81,
+    "fim": 18.86,
+    "texto": "Também é aqui que fazemos os exames de imagem: raio X, mamografia e ultrassom."
+   },
+   {
+    "ini": 19.21,
+    "fim": 23.92,
+    "texto": "Tenha em mãos o seu pedido de exame e aguarde ser chamado."
+   },
+   {
+    "ini": 24.27,
+    "fim": 25.96,
+    "texto": "Cuide-se bem!"
+   }
+  ]
+ },
+ "andar2": {
+  "titulo": "2º andar",
+  "audio": "assets/audio/andar2.mp3",
+  "legendas": [
+   {
+    "ini": 0.0,
+    "fim": 1.27,
+    "texto": "Olá!"
+   },
+   {
+    "ini": 1.62,
+    "fim": 5.08,
+    "texto": "Você está no segundo andar do IPGG."
+   },
+   {
+    "ini": 5.43,
+    "fim": 11.2,
+    "texto": "Aqui ficam os consultórios dos geriatras, da ortopedia e da psiquiatria."
+   },
+   {
+    "ini": 11.55,
+    "fim": 18.02,
+    "texto": "Também temos a sala de curativos, o eletrocardiograma e a equipe de enfermagem."
+   },
+   {
+    "ini": 18.37,
+    "fim": 22.41,
+    "texto": "Fique atento ao painel e à chamada do seu nome."
+   },
+   {
+    "ini": 22.76,
+    "fim": 24.76,
+    "texto": "Boa consulta!"
+   }
+  ]
+ },
+ "andar3": {
+  "titulo": "3º andar",
+  "audio": "assets/audio/andar3.mp3",
+  "legendas": [
+   {
+    "ini": 0.0,
+    "fim": 1.52,
+    "texto": "Olá!"
+   },
+   {
+    "ini": 1.87,
+    "fim": 5.62,
+    "texto": "Que alegria ver você no terceiro andar do IPGG!"
+   },
+   {
+    "ini": 5.97,
+    "fim": 15.1,
+    "texto": "Aqui fica o Centro de Convivência, com atividades físicas, atividades manuais e muitos encontros para fazer amigos."
+   },
+   {
+    "ini": 15.45,
+    "fim": 20.17,
+    "texto": "Movimentar o corpo e a mente faz muito bem para a saúde."
+   },
+   {
+    "ini": 20.52,
+    "fim": 23.76,
+    "texto": "Participe e venha se divertir com a gente!"
+   }
+  ]
+ }
+}

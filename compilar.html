@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compilar placas - AR IPGG</title>
+<style>
+ body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#1a2a4a}
+ h1{color:#1c3faa} button{font-size:18px;padding:10px 20px;background:#1c3faa;color:#fff;border:0;border-radius:8px;cursor:pointer}
+ .imgs img{width:160px;margin:4px;border:1px solid #ccc} #st{margin-top:14px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Compilar placas (targets.mind)</h1>
+<p>Use esta página só quando trocar a arte das placas. Ela lê as imagens de <code>assets/alvos/</code>
+na ordem <b>térreo, 1º, 2º, 3º</b> e gera o arquivo <code>targets.mind</code>.
+Depois salve o arquivo baixado em <code>assets/alvos/targets.mind</code>, substituindo o antigo.</p>
+<div class="imgs" id="imgs"></div>
+<button id="btn">Compilar e baixar targets.mind</button>
+<div id="st"></div>
+<script type="module">
+import { Compiler } from './assets/compilador/mindar-image.prod.js';
+const ORDEM = ['terreo','andar1','andar2','andar3'];
+const carregar = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+
+async function compilar(){
+  const st = document.getElementById('st');
+  const imgs = await Promise.all(ORDEM.map(n => carregar('assets/alvos/' + n + '.png')));
+  const box = document.getElementById('imgs'); box.innerHTML=''; imgs.forEach(i => box.appendChild(i));
+  const c = new Compiler();
+  await c.compileImageTargets(imgs, p => st.textContent = 'Compilando... ' + p.toFixed(0) + '%');
+  const dados = await c.exportData();
+  st.textContent = 'Pronto!';
+  return dados;
+}
+window.compilarParaTeste = async () => { const d = await compilar(); let s=''; const u=new Uint8Array(d); for(let i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); };
+document.getElementById('btn').onclick = async () => {
+  const d = await compilar();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d])); a.download = 'targets.mind'; a.click();
+};
+</script>
+</body>
+</html>
