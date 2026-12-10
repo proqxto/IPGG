@@ -119,36 +119,36 @@
   "legendas": [
    {
     "ini": 0.0,
-    "fim": 1.31,
+    "fim": 1.44,
     "texto": "Olá!"
    },
    {
-    "ini": 1.66,
-    "fim": 5.55,
+    "ini": 1.79,
+    "fim": 5.56,
     "texto": "Que alegria ver você no terceiro andar do IPGG!"
    },
    {
-    "ini": 5.9,
-    "fim": 15.39,
+    "ini": 5.91,
+    "fim": 15.24,
     "texto": "Aqui fica o Centro de Convivência, com atividades físicas, atividades manuais e muitos encontros para fazer amigos."
    },
    {
-    "ini": 15.74,
-    "fim": 20.44,
+    "ini": 15.59,
+    "fim": 20.38,
     "texto": "Movimentar o corpo e a mente faz muito bem para a saúde."
    },
    {
-    "ini": 20.79,
-    "fim": 27.2,
-    "texto": "Temos uma ótima biblioteca, onde você pode passar o tempo lendo ótimos livros."
+    "ini": 20.73,
+    "fim": 25.91,
+    "texto": "Em nossa biblioteca você pode passar o tempo lendo ótimos livros."
    },
    {
-    "ini": 27.55,
-    "fim": 30.83,
+    "ini": 26.26,
+    "fim": 29.53,
     "texto": "Participe e venha se divertir com a gente!"
    }
   ],
-  "assinatura": "50820b895e7c",
-  "versao": "20261209155806"
+  "assinatura": "4b8f02e42c8d",
+  "versao": "20261210111333"
  }
 }
