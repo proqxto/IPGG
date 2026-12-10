@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#1c3faa">
 <title>Mascote do IPGG</title>
 <link rel="icon" href="assets/logo_ipgg.jpg">
-<script src="assets/lib/aframe.min.js"></script>
-<script src="assets/lib/mindar-image-aframe.prod.js"></script>
+<!-- as bibliotecas baixam em paralelo, sem travar a tela inicial -->
+<link rel="preload" href="assets/lib/aframe.min.js" as="script">
+<link rel="preload" href="assets/lib/mindar-image-aframe.prod.js" as="script">
 <style>
   :root{--azul:#1c3faa;--azul-esc:#12287a}
   html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -17,6 +18,7 @@
   .tela h1{font-size:clamp(26px,6vw,40px);margin:10px 0 6px}
   .tela p{font-size:clamp(19px,4.6vw,24px);margin:6px 0 18px;max-width:560px;line-height:1.35}
   .btn{font-size:clamp(22px,5.5vw,30px);font-weight:700;background:var(--azul);color:#fff;border:0;border-radius:18px;padding:18px 34px;box-shadow:0 6px 0 var(--azul-esc);cursor:pointer}
+  .btn:disabled{background:#8d9cc9;box-shadow:none;cursor:wait}
   .btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--azul-esc)}
   #erro,#escolha{display:none}
   #listaAndares{display:grid;gap:14px;width:min(520px,100%)}
@@ -52,7 +54,7 @@
   <img class="masc" id="mascInicio" alt="Mascote do IPGG">
   <h1>Olá! Vamos conversar?</h1>
   <p>Toque no botão e aponte a câmera para a <b>placa do IPGG</b> do andar em que você está.</p>
-  <button class="btn" id="btnComecar">▶ Toque para começar</button>
+  <button class="btn" id="btnComecar" disabled>⏳ Carregando…</button>
 </div>
 
 <!-- Sem câmera (página aberta sem https): escolher o andar -->
@@ -86,6 +88,7 @@
 
 <audio id="voz" preload="auto" playsinline></audio>
 
+<template id="tplCena">
 <a-scene id="cena"
   mindar-image="imageTargetSrc: assets/alvos/targets.mind; maxTrack: 1; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; missTolerance: 8; warmupTolerance: 3"
   color-space="sRGB" renderer="colorManagement: true"
@@ -93,8 +96,10 @@
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
   <a-entity id="alvos"></a-entity>
 </a-scene>
+</template>
 
 <script>
+function principal(){
 /* =====================================================================
    Configuração
    ===================================================================== */
@@ -102,6 +107,7 @@ const ANDARES = ['terreo','andar1','andar2','andar3'];   // mesma ordem do targe
 const CORES = { terreo:['#1c3faa','#fff'], andar1:['#008c3c','#fff'], andar2:['#cd1e23','#fff'], andar3:['#f5be00','#1a1a1a'] };
 const IMG_W = 535, IMG_H = 923;                                     // tamanho das camadas do mascote (px)
 const PIVO = { cabeca:[210,285], braco:[337,412], boca:[219,215] };   // pontos de giro (px)
+const SILENCIO = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';   // 0,15 s de silêncio
 const COM_CAMERA = window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
 let FALAS = null;               // assets/falas.json
@@ -197,7 +203,7 @@ function prepararAudio(){            // chamado dentro de um toque
     src.connect(analisador); analisador.connect(audioCtx.destination);
   }catch(e){ analisador = null; }
   // "destrava" o áudio no primeiro toque (iPhone/Android)
-  voz.src = FALAS[ANDARES[0]].audio + '?v=' + (FALAS[ANDARES[0]].versao || ''); voz.muted = true;
+  voz.src = SILENCIO; voz.muted = true;
   voz.play().then(() => { voz.pause(); voz.currentTime = 0; voz.muted = false; }).catch(() => { voz.muted = false; });
 }
 function tocar(indice, doInicio){
@@ -248,14 +254,16 @@ $('btnAndares').onclick = () => { voz.pause(); $('escolha').style.display = 'fle
 })();
 
 const cena = $('cena');
-cena.addEventListener('loaded', () => {
+function criarPlacas(){
+  if ($('alvos').children.length) return;
   ANDARES.forEach((_, i) => {
     const e = document.createElement('a-entity');
     e.setAttribute('mindar-image-target', `targetIndex: ${i}`);
     e.setAttribute('placa', `indice: ${i}`);
     $('alvos').appendChild(e);
   });
-});
+}
+if (cena.hasLoaded) criarPlacas(); else cena.addEventListener('loaded', criarPlacas);
 cena.addEventListener('arReady', () => { $('carregando').style.display = 'none'; $('guia').style.display = 'flex'; window.__arPronto = true; });
 cena.addEventListener('arError', () => mostrarErro());
 
@@ -291,6 +299,26 @@ $('btnComecar').onclick = async () => {
   const iniciar = () => cena.systems['mindar-image-system'].start();
   if (cena.hasLoaded) iniciar(); else cena.addEventListener('loaded', iniciar);
 };
+
+// tudo pronto: libera o botão
+$('btnComecar').disabled = false; $('btnComecar').textContent = '▶ Toque para começar';
+}   // fim de principal()
+
+// carrega as bibliotecas (já baixadas em paralelo pelo preload), cria a cena e inicia a página
+function carregarScript(src){ return new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); }); }
+(async () => {
+  try{
+    await carregarScript('assets/lib/aframe.min.js');
+    await carregarScript('assets/lib/mindar-image-aframe.prod.js');
+  }catch(e){ document.getElementById('btnComecar').textContent = 'Sem conexão. Recarregue a página.'; return; }
+  document.body.appendChild(document.getElementById('tplCena').content.cloneNode(true));
+  principal();
+})();
+
+// adianta o download da placa (targets.mind) enquanto a pessoa lê a tela inicial
+addEventListener('load', () => { fetch('assets/alvos/targets.mind').catch(() => {}); });
+// guarda os arquivos no celular: próximas aberturas ficam bem mais rápidas
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
